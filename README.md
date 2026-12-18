@@ -106,6 +106,8 @@ The Grafana rule checks the five-minute HTTP 5xx percentage every 30 seconds. It
 .\scripts\alert-demo.ps1
 ```
 
+The demo replaces the backend pod. Restart the backend port-forward afterward to reopen the health and metrics URLs.
+
 ## Verification and cleanup
 
 Keep the forwards open. The verification script checks the frontend, catalogue, order, health, metrics, targets and three queries. Use the optional persistence check on the local exam cluster to insert a test book and restart PostgreSQL.

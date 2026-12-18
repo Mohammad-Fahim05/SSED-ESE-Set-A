@@ -15,7 +15,7 @@ In the separate `monitoring` namespace, Prometheus scrapes the API, kubelet cAdv
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Frontend multi-stage build and backend production image | PASS | [Build output](screenshots/01-builds.png) |
-| Both Docker Hub tags published and publicly listed | PASS | [Registry results](screenshots/02-registry.png) |
+| Both Docker Hub tags published, publicly listed and pulled | PASS | [Registry results](screenshots/02-registry.png) |
 | Application pods, Services, ConfigMap, Secret and probes | PASS | [Pods](screenshots/03-pods.png), [Services](screenshots/04-services.png) |
 | PostgreSQL claim and data after a restart | PASS | [Bound PVC and retained book ID 3](screenshots/05-pvc.png) |
 | Frontend, catalogue and HTTP 201 order | PASS | [Frontend](screenshots/06-frontend.png), [catalogue](screenshots/07-catalogue.png), [order](screenshots/08-order.png) |
@@ -30,11 +30,14 @@ One live Prometheus verification showed about 0.045 API requests/s, 26 HTTP 200s
 
 During the controlled HTTP 503 demo, the alert entered Pending at 04:43:10 UTC and Firing at 04:45:10 UTC. Grafana reported healthy evaluations and about 98% HTTP 5xx at capture time.
 
+After the demo, the backend returned HTTP 404 on the demo route. The next demo order returned HTTP 201. The catalogue was restored to the two starter books after removing the persistence test record.
+
 Kind hit Docker Hub's anonymous pull rate limit when fetching PostgreSQL. I loaded the Linux amd64 dependency images from Docker Desktop into the Kind node and verified the rollout. The running setup keeps Prometheus history in the monitoring pod, while PostgreSQL persists across pod replacement.
 
 ## URLs
 
 - [GitHub fork](https://github.com/Mohammad-Fahim05/SSED-ESE-Set-A)
+- [Instructor draft pull request #21](https://github.com/atindeRR/SSED-ESE-Set-A/pull/21)
 - [Docker Hub backend](https://hub.docker.com/r/fahim05/bookstore-backend/tags) and [Docker Hub frontend](https://hub.docker.com/r/fahim05/bookstore-frontend/tags), both tagged `1.0`
 - [Bookstore](http://localhost:8180), [Prometheus](http://localhost:9090), and [Grafana dashboard](http://localhost:3300/d/online-bookstore) on the local machine
 
