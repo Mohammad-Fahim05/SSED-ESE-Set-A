@@ -6,16 +6,16 @@ Mohammad Fahim · University roll number 2400291520153 · Section C
 
 The application uses React and Nginx for the storefront, Express for the API, and PostgreSQL for the catalogue. The Kubernetes deployment includes Prometheus and Grafana for monitoring.
 
-[Project source](https://github.com/Mohammad-Fahim05/SSED-ESE-Set-A/tree/codex/bookstore-deployment) · [Instructor PR #21](https://github.com/atindeRR/SSED-ESE-Set-A/pull/21) · [Verification evidence](https://github.com/Mohammad-Fahim05/SSED-ESE-Set-A/tree/codex/bookstore-deployment/docs/screenshots)
+[Instructor PR #21](https://github.com/atindeRR/SSED-ESE-Set-A/pull/21) · [Verification evidence](docs/screenshots/README.md)
 
 ## Setup instructions
 
 Start Docker Desktop with Linux containers. Install Git, PowerShell, `kubectl`, and Kind, or use an existing Kubernetes cluster with a default StorageClass.
 
-### 1. Clone the submitted branch
+### 1. Clone the fork
 
 ```powershell
-git clone --branch codex/bookstore-deployment https://github.com/Mohammad-Fahim05/SSED-ESE-Set-A.git
+git clone https://github.com/Mohammad-Fahim05/SSED-ESE-Set-A.git
 cd SSED-ESE-Set-A
 ```
 
@@ -80,8 +80,8 @@ $encoded = kubectl -n monitoring get secret grafana-credentials -o jsonpath='{.d
    .\scripts\verify.ps1
    ```
 
-   The queries measure API requests per second, request totals by HTTP status, and CPU cores used by containers in the bookstore namespace. The exact expressions are in [`prometheus/queries.txt`](https://github.com/Mohammad-Fahim05/SSED-ESE-Set-A/blob/codex/bookstore-deployment/prometheus/queries.txt).
+   The queries measure API requests per second, request totals by HTTP status, and CPU cores used by containers in the bookstore namespace. The exact expressions are in [`prometheus/queries.txt`](prometheus/queries.txt).
 4. **Check Grafana.** Open **Online Bookstore Monitoring** and verify that it shows API request rate, status-code totals, backend CPU, and ready backend pods. To reproduce the alert on the local test cluster, run `.\scripts\alert-demo.ps1` with the frontend port-forward open. The script sends controlled HTTP 503 responses so you can watch the rule move from Pending to Firing. Restart the backend port-forward when the demo finishes.
 5. **Check persistence on the local test cluster.** Run `.\scripts\verify.ps1 -CheckPersistence`. It adds a test book, restarts PostgreSQL, and checks that the same book is still in the catalogue.
 
-The [submission report](https://github.com/Mohammad-Fahim05/SSED-ESE-Set-A/blob/codex/bookstore-deployment/docs/submission-report.md) records the successful order, database restart, Prometheus queries, dashboard, and alert evaluation. The [original question paper](https://github.com/atindeRR/SSED-ESE-Set-A) contains the assignment requirements.
+The [submission report](docs/submission-report.md) records the successful order, database restart, Prometheus queries, dashboard, and alert evaluation. The [original question paper](https://github.com/atindeRR/SSED-ESE-Set-A) contains the assignment requirements.
