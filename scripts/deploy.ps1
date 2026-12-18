@@ -4,7 +4,7 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 
 function Kube {
     & kubectl @args
-    if ($LASTEXITCODE -ne 0) { throw "kubectl failed: $($args[0])" }
+    if ($LASTEXITCODE -ne 0) { throw "kubectl failed: $($args -join ' ')" }
 }
 
 if ($Registry -and $Registry -notmatch '^[a-z0-9][a-z0-9_-]*$') { throw 'Use a Docker Hub username, or an empty string for local images.' }
@@ -54,5 +54,5 @@ Kube apply -f monitoring/kube-state-metrics.yaml -f monitoring/prometheus.yaml -
 foreach ($name in 'kube-state-metrics', 'prometheus', 'grafana') {
     Kube -n monitoring rollout status "deployment/$name" --timeout=180s
 }
-Kube -n bookstore get pods,svc,pvc
-Kube -n monitoring get pods,svc
+Kube -n bookstore get 'pods,svc,pvc'
+Kube -n monitoring get 'pods,svc'

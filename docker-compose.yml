@@ -24,7 +24,7 @@ services:
     build: ./frontend
     image: bookstore-frontend:1.0
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8180:80"
     depends_on: [backend]
 volumes:
   postgres-data:

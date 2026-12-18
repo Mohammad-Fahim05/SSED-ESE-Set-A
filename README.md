@@ -23,6 +23,13 @@ kubectl get nodes
 kubectl get storageclass
 ```
 
+For the dedicated Kind cluster created for this submission, use the workspace kubeconfig in each PowerShell session that runs kubectl.
+
+```powershell
+$env:KUBECONFIG = (Resolve-Path .npm-cache/bookstore.kubeconfig).Path
+kubectl config current-context
+```
+
 ## Build and run with Docker
 
 ```powershell
@@ -30,7 +37,7 @@ Copy-Item .env.example .env
 docker compose up -d --build
 ```
 
-Open [http://localhost:8080](http://localhost:8080), check the catalogue and click **Place demo order**. If you change the local password in `.env`, update both `POSTGRES_PASSWORD` and the password in `DATABASE_URL` before the first start. Stop with `docker compose down` before using the same host port for Kubernetes.
+Open [http://localhost:8180](http://localhost:8180), check the catalogue and click **Place demo order**. If you change the local password in `.env`, update both `POSTGRES_PASSWORD` and the password in `DATABASE_URL` before the first start. Stop with `docker compose down` before using the same host port for Kubernetes.
 
 Build and optionally publish the images to Docker Hub. Sign in with `docker login` before publishing and make both repositories public for an unauthenticated cluster pull.
 
@@ -39,7 +46,7 @@ Build and optionally publish the images to Docker Hub. Sign in with `docker logi
 .\scripts\images.ps1 -Publish
 ```
 
-Expected image names and registry pages
+Published Docker Hub images
 
 - `fahim05/bookstore-backend:1.0` [Docker Hub](https://hub.docker.com/r/fahim05/bookstore-backend/tags)
 - `fahim05/bookstore-frontend:1.0` [Docker Hub](https://hub.docker.com/r/fahim05/bookstore-frontend/tags)
@@ -50,27 +57,27 @@ Expected image names and registry pages
 .\scripts\deploy.ps1
 ```
 
-The script deploys the registry tags above. For local tags on a cluster that shares Docker's image store, run `.\scripts\images.ps1 -Registry ''` and `.\scripts\deploy.ps1 -Registry ''`. With Minikube or Kind, load those local images into the cluster first. Use `-Tag` on both scripts when publishing a new build.
+The script deploys the registry tags above. For local tags on a cluster that shares Docker's image store, run `.\scripts\images.ps1 -Registry ''` and `.\scripts\deploy.ps1 -Registry ''`. Kind and Minikube need their own copy of local images. For Kind, run `kind load docker-image --name bookstore fahim05/bookstore-backend:1.0 fahim05/bookstore-frontend:1.0` after building the default tags, then run the deployment script. Use `-Tag` on both scripts when publishing a new build.
 
 The app runs in `bookstore`. The frontend has NodePort 30080, and the other Services use ClusterIP. PostgreSQL uses a 1 GiB PVC. The script creates the database and Grafana Secrets once and reuses them on subsequent runs. `k8s/02-secret.yaml` is a template. Backend liveness uses `/health` and readiness uses `/health?ready=1` to check PostgreSQL.
 
 Run these forwards in separate PowerShell tabs and leave them open.
 
 ```powershell
-kubectl -n bookstore port-forward svc/frontend 8080:80
-kubectl -n bookstore port-forward svc/backend 3001:3000
+kubectl -n bookstore port-forward svc/frontend 8180:80
+kubectl -n bookstore port-forward svc/backend 3301:3000
 kubectl -n monitoring port-forward svc/prometheus 9090:9090
-kubectl -n monitoring port-forward svc/grafana 3000:3000
+kubectl -n monitoring port-forward svc/grafana 3300:3000
 ```
 
 | Service | URL |
 | --- | --- |
-| Bookstore | [http://localhost:8080](http://localhost:8080) |
-| Catalogue | [http://localhost:8080/api/books](http://localhost:8080/api/books) |
-| Health | [http://localhost:3001/health](http://localhost:3001/health) |
-| Metrics | [http://localhost:3001/metrics](http://localhost:3001/metrics) |
+| Bookstore | [http://localhost:8180](http://localhost:8180) |
+| Catalogue | [http://localhost:8180/api/books](http://localhost:8180/api/books) |
+| Health | [http://localhost:3301/health](http://localhost:3301/health) |
+| Metrics | [http://localhost:3301/metrics](http://localhost:3301/metrics) |
 | Prometheus targets | [http://localhost:9090/targets](http://localhost:9090/targets) |
-| Grafana dashboard | [http://localhost:3000/d/online-bookstore](http://localhost:3000/d/online-bookstore) |
+| Grafana dashboard | [http://localhost:3300/d/online-bookstore](http://localhost:3300/d/online-bookstore) |
 
 ## Prometheus and Grafana
 

@@ -1,6 +1,6 @@
 param(
-    [string]$AppUrl = 'http://localhost:8080',
-    [string]$BackendUrl = 'http://localhost:3001',
+    [string]$AppUrl = 'http://localhost:8180',
+    [string]$BackendUrl = 'http://localhost:3301',
     [string]$PrometheusUrl = 'http://localhost:9090',
     [switch]$CheckPersistence
 )
@@ -9,11 +9,11 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 
 function Kube {
     & kubectl @args
-    if ($LASTEXITCODE -ne 0) { throw "kubectl failed: $($args[0])" }
+    if ($LASTEXITCODE -ne 0) { throw "kubectl failed: $($args -join ' ')" }
 }
 
-Kube -n bookstore get pods,svc,pvc
-Kube -n monitoring get pods,svc
+Kube -n bookstore get 'pods,svc,pvc'
+Kube -n monitoring get 'pods,svc'
 $homePage = Invoke-WebRequest -UseBasicParsing $AppUrl
 if ($homePage.StatusCode -ne 200) { throw 'Frontend unavailable.' }
 $books = @((Invoke-RestMethod "$AppUrl/api/books"))
@@ -22,13 +22,15 @@ $books | Select-Object id, title, author, price | Format-Table
 $body = @{ bookIds = @($books[0].id) } | ConvertTo-Json -Compress
 $order = Invoke-WebRequest -UseBasicParsing -Method Post -ContentType 'application/json' -Body $body "$AppUrl/api/orders"
 if ($order.StatusCode -ne 201) { throw 'Expected HTTP 201 from the demo order.' }
-Write-Host $order.Content
+Write-Host "HTTP $($order.StatusCode) $($order.Content)"
 $health = Invoke-RestMethod "$BackendUrl/health?ready=1"
 if ($health.status -ne 'ok') { throw 'Backend health check failed.' }
+Write-Host "Backend readiness: $($health.status)"
 $metrics = (Invoke-WebRequest -UseBasicParsing "$BackendUrl/metrics").Content
 if ($metrics -notmatch 'http_requests_total.*status_code="201"' -or $metrics -notmatch 'process_cpu_seconds_total') {
     throw 'Expected request and process metrics.'
 }
+Write-Host 'PASS: HTTP 201 counter and process CPU metrics are present.'
 $targets = (Invoke-RestMethod "$PrometheusUrl/api/v1/targets").data.activeTargets
 $targets | Select-Object scrapeUrl, health, lastError | Format-Table
 foreach ($job in 'bookstore-backend', 'kube-state-metrics', 'kubernetes-cadvisor') {
